@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ramadhan Berkah x Smartfren</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sf-red: #e11937;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #000;
+            height: 100vh; overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+            color: white;
+        }
+
+        /* Latar Belakang Animasi */
+        .bg-gradient {
+            position: absolute; width: 100%; height: 100%;
+            background: radial-gradient(circle at 0% 0%, #4a0404 0%, #000 50%),
+                        radial-gradient(circle at 100% 100%, #e1193733 0%, #000 50%);
+            z-index: -1;
+        }
+
+        .lantern {
+            position: absolute; background: var(--sf-red);
+            width: 15px; height: 25px; border-radius: 4px;
+            filter: blur(2px); opacity: 0.3;
+            animation: float 8s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(110vh) rotate(0deg); }
+            100% { transform: translateY(-10vh) rotate(360deg); }
+        }
+
+        /* Card Utama */
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 28px; padding: 35px;
+            width: 90%; max-width: 380px; text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            z-index: 10;
+        }
+
+        .logo-box {
+            background: var(--sf-red); color: white;
+            display: inline-block; padding: 5px 15px;
+            font-weight: 800; border-radius: 8px; margin-bottom: 15px;
+        }
+
+        h2 { font-weight: 800; margin: 5px 0; }
+        
+        /* Form */
+        .form-group { text-align: left; margin-bottom: 12px; }
+        label { font-size: 11px; font-weight: 600; opacity: 0.7; margin-left: 5px; }
+        input {
+            width: 100%; padding: 12px; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 12px;
+            color: white; margin-top: 5px; outline: none; box-sizing: border-box;
+        }
+        input:focus { border-color: var(--sf-red); }
+
+        .captcha-row { display: flex; gap: 10px; margin-top: 5px; }
+        #cap-view { background: white; color: black; font-weight: 800; padding: 10px; border-radius: 8px; flex: 1; text-align: center; }
+
+        .btn {
+            background: var(--sf-red); color: white; border: none;
+            padding: 16px; width: 100%; border-radius: 12px;
+            font-weight: 700; cursor: pointer; margin-top: 15px;
+        }
+
+        /* Promo Box */
+        #claim-screen { display: none; }
+        .promo-box {
+            background: linear-gradient(135deg, #e11937, #8b0000);
+            padding: 20px; border-radius: 20px; margin: 20px 0;
+        }
+
+        /* Toast & Boong */
+        #toast {
+            position: fixed; top: -100px; left: 50%; transform: translateX(-50%);
+            background: #27ae60; color: white; padding: 15px 25px;
+            border-radius: 50px; transition: 0.5s; z-index: 1000;
+        }
+
+        #boong-popup {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 5rem; font-weight: 900; color: var(--sf-red);
+            text-shadow: 0 0 20px rgba(225,25,55,0.8);
+            display: none; z-index: 2000; text-align: center; width: 100%;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            25% { transform: translate(-50%, -50%) rotate(5deg); }
+            75% { transform: translate(-50%, -50%) rotate(-5deg); }
+            100% { transform: translate(-50%, -50%) rotate(0deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-gradient" id="stars"></div>
+    <div id="toast">✅ Kuota 10GB Berhasil Diaktifkan!</div>
+    <div id="boong-popup">TAPI BOONG! 🤪</div>
+
+    <div class="card" id="login-screen">
+        <div class="logo-box">smartfren.</div>
+        <h2>Ramadhan Berkah</h2>
+        <p>Masukkan data nomor Smartfren Anda</p>
+        <div class="form-group">
+            <label>NAMA LENGKAP</label>
+            <input type="text" id="name" placeholder="Nama Anda">
+        </div>
+        <div class="form-group">
+            <label>NOMOR SMARTFREN</label>
+            <input type="number" id="phone" placeholder="088xxxxxxxxx">
+        </div>
+        <div class="form-group">
+            <label>VERIFIKASI</label>
+            <div class="captcha-row">
+                <div id="cap-view">SF-X</div>
+                <input type="text" id="cap-input" placeholder="Kode" style="flex:1">
+            </div>
+        </div>
+        <button class="btn" onclick="showClaim()">CEK KELAYAKAN</button>
+    </div>
+
+    <div class="card" id="claim-screen">
+        <div class="logo-box">TERVERIFIKASI</div>
+        <h2 id="greet">Halo!</h2>
+        <div class="promo-box">
+            <span style="font-size: 3rem; font-weight: 800; display: block;">10GB</span>
+            <span>KUOTA RAMADHAN</span>
+        </div>
+        <button class="btn" id="claim-btn" onclick="startPrank()">KLAIM SEKARANG</button>
+    </div>
+
+    <script>
+        // Animasi Lampion
+        const stars = document.getElementById('stars');
+        for(let i=0; i<15; i++) {
+            let l = document.createElement('div');
+            l.className = 'lantern';
+            l.style.left = Math.random() * 100 + 'vw';
+            l.style.animationDelay = Math.random() * 5 + 's';
+            stars.appendChild(l);
+        }
+
+        // Captcha
+        let code = "SF" + Math.floor(Math.random()*90 + 10);
+        document.getElementById('cap-view').innerText = code;
+
+        function showClaim() {
+            const n = document.getElementById('name').value;
+            const p = document.getElementById('phone').value;
+            const c = document.getElementById('cap-input').value.toUpperCase();
+
+            if(!n || p.length < 10) return alert("Data tidak valid!");
+            if(c !== code) return alert("Captcha salah!");
+
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('claim-screen').style.display = 'block';
+            document.getElementById('greet').innerText = "Ahlan, " + n + "!";
+        }
+
+        function startPrank() {
+            const btn = document.getElementById('claim-btn');
+            const toast = document.getElementById('toast');
+            const boong = document.getElementById('boong-popup');
+
+            btn.innerText = "MEMPROSES...";
+            btn.disabled = true;
+
+            setTimeout(() => {
+                toast.style.top = '20px'; // Munculkan toast sukses
+
+                setTimeout(() => {
+                    toast.style.top = '-100px'; // Hilangkan toast
+                    boong.style.display = 'block'; // JEDER! TAPI BOONG
+                    boong.style.animation = "shake 0.2s infinite";
+                    
+                    // Reset setelah 4 detik
+                    setTimeout(() => { location.reload(); }, 4000);
+                }, 2000);
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
